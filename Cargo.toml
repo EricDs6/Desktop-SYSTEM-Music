@@ -1,0 +1,21 @@
+[package]
+name = "spotify_app_rs"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = ["bundled-bins"]
+bundled-bins = []
+
+[dependencies]
+eframe = "0.29"
+egui = "0.29"
+rodio = { version = "0.19", features = ["symphonia-all"] }
+reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+rfd = "0.15"
+open = "5.3"
+rand = "0.8"
+urlencoding = "2.1"

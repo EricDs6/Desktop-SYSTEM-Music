@@ -1,0 +1,4 @@
+/target/
+player_state.json
+/bundled_bins/*.exe
+*.pdb

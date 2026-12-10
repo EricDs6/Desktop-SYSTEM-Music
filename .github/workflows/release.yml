@@ -1,0 +1,47 @@
+name: Build & Release Spotify RS (Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Download yt-dlp and ffmpeg for bundled_bins
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path bundled_bins | Out-Null
+          curl.exe -L --fail "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -o bundled_bins/yt-dlp.exe
+          curl.exe -L --fail "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -o ffmpeg.zip
+          Expand-Archive -Path ffmpeg.zip -DestinationPath ffmpeg_tmp -Force
+          $ff = Get-ChildItem ffmpeg_tmp -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $ff.FullName bundled_bins/ffmpeg.exe -Force
+          Remove-Item ffmpeg.zip, ffmpeg_tmp -Recurse -Force
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build release exe
+        run: cargo build --release
+
+      - name: Prepare release artifact
+        shell: pwsh
+        run: Copy-Item target/release/spotify_app_rs.exe Spotify-RS.exe -Force
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name == 'main' && 'v1.0.0' || github.ref_name }}
+          files: |
+            Spotify-RS.exe
