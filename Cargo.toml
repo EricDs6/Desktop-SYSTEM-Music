@@ -19,3 +19,6 @@ rfd = "0.15"
 open = "5.3"
 rand = "0.8"
 urlencoding = "2.1"
+
+[build-dependencies]
+winresource = "0.1"

@@ -1,5 +1,5 @@
 #define MyAppName "SYSTEM Music"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "SYSTEM"
 #define MyAppURL "https://github.com/EricDs6/Desktop-SYSTEM-Music"
 #define MyAppExeName "SYSTEM-Music.exe"
@@ -21,6 +21,7 @@ OutputBaseFilename=SYSTEM-Music-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\assets\icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 
 [Languages]
