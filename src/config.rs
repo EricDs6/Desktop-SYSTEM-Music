@@ -17,11 +17,23 @@ pub const VIDEO_WINDOW_WIDTH: f32 = 860.0;
 pub const VIDEO_WINDOW_HEIGHT: f32 = 620.0;
 
 pub fn state_path() -> PathBuf {
-    std::env::current_exe()
+    let legacy = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(|d| d.to_path_buf()))
         .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
-        .join("player_state.json")
+        .join("player_state.json");
+
+    if let Some(appdata) = std::env::var_os("APPDATA") {
+        let dir = PathBuf::from(appdata).join("SYSTEM Music");
+        let target = dir.join("player_state.json");
+        if !target.exists() && legacy.is_file() {
+            let _ = std::fs::create_dir_all(&dir);
+            let _ = std::fs::copy(&legacy, &target);
+        }
+        return target;
+    }
+
+    legacy
 }
 
 pub fn cache_dir() -> PathBuf {

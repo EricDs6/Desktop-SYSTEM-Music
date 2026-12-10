@@ -1,4 +1,4 @@
-name: Build & Release Spotify RS (Windows)
+name: Build & Release SYSTEM Music (Windows)
 
 on:
   push:
@@ -35,13 +35,21 @@ jobs:
       - name: Build release exe
         run: cargo build --release
 
-      - name: Prepare release artifact
+      - name: Build Windows Installer (Inno Setup)
         shell: pwsh
-        run: Copy-Item target/release/spotify_app_rs.exe Spotify-RS.exe -Force
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc installer\setup.iss
+          Copy-Item dist\SYSTEM-Music-Setup.exe SYSTEM-Music-Setup.exe -Force
+          Copy-Item target\release\spotify_app_rs.exe Spotify-RS.exe -Force
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name == 'main' && 'v1.0.0' || github.ref_name }}
+          tag_name: ${{ github.ref_name == 'main' && 'v1.0.1' || github.ref_name }}
           files: |
+            SYSTEM-Music-Setup.exe
             Spotify-RS.exe
